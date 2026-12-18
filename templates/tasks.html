@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My tasks{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>My tasks</h1>
+  <form class="add" method="post" action="{{ url_for('add_task') }}">
+    <input name="title" placeholder="e.g. Finish DBMS record" required>
+    <button class="btn" type="submit">Add task</button>
+  </form>
+
+  {% if tasks %}
+  <ul class="list">
+    {% for t in tasks %}
+    <li class="task {{ 'done' if t.status == 'Done' else '' }}">
+      <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}">
+        <button class="check" type="submit"
+                title="Mark as {{ 'pending' if t.status == 'Done' else 'done' }}">
+          {{ '✓' if t.status == 'Done' else '' }}
+        </button>
+      </form>
+
+      <form class="edit" method="post" action="{{ url_for('edit_task', task_id=t.id) }}">
+        <input name="title" value="{{ t.title }}" aria-label="Task title">
+        <button class="small" type="submit">Save</button>
+      </form>
+
+      <form method="post" action="{{ url_for('delete_task', task_id=t.id) }}"
+            onsubmit="return confirm('Delete this task?');">
+        <button class="small danger" type="submit">Delete</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    <p class="empty">No tasks yet. Add your first one above.</p>
+  {% endif %}
+</section>
+{% endblock %}
